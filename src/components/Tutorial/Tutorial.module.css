@@ -312,45 +312,6 @@
 }
 
 /* A big moment's number, rising off the square and fading. */
-/* Under the bubbles (240), so it never runs across a hint's words. */
-.flyUp {
-  position: absolute;
-  z-index: 235;
-  translate: -50% -50%;
-  font-size: var(--text-xl);
-  font-weight: 900;
-  color: var(--play);
-  text-shadow: 0 1px 0 var(--surface-raised), 0 0 12px var(--surface-raised);
-  pointer-events: none;
-  opacity: 0;
-}
-
-.flyUp[data-placed] {
-  animation: fly-up 1400ms ease-out forwards;
-}
-
-@keyframes fly-up {
-  0% {
-    opacity: 0;
-    transform: translateY(0) scale(0.6);
-  }
-
-  15% {
-    opacity: 1;
-    transform: translateY(-8px) scale(1.15);
-  }
-
-  70% {
-    opacity: 1;
-    transform: translateY(-40px) scale(1);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateY(-64px) scale(1);
-  }
-}
-
 /* The drag, shown: a see-through tile and a fingertip, rack to ghost. */
 .hand {
   position: fixed;
@@ -416,22 +377,6 @@
 @media (prefers-reduced-motion: reduce) {
   .hand {
     display: none;
-  }
-
-  /* Still there to read, just without the rise. */
-  .flyUp[data-placed] {
-    animation: fly-fade 1400ms linear forwards;
-  }
-}
-
-@keyframes fly-fade {
-  0%,
-  70% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
   }
 }
 

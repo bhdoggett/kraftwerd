@@ -44,7 +44,7 @@ import { PlayPanel, ScoreBadge } from "../Game/PlayPanel";
 import { TurnCard } from "../Game/TurnCard";
 import { BlankPicker } from "../Game/BlankPicker";
 import { Bubble } from "./Bubble";
-import { FlyUp } from "./FlyUp";
+import { FlyUp } from "../FlyUp/FlyUp";
 import { GhostHand } from "./GhostHand";
 import { Hud } from "./Hud";
 import styles from "./Tutorial.module.css";

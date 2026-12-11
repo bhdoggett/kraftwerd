@@ -42,6 +42,8 @@ import { Modal } from "../Modal/Modal";
 import { DoubleWordIcon, QuadWordIcon, TripleWordIcon } from "../Icons/Icons";
 import { SeatPicker } from "../SeatPicker/SeatPicker";
 import { SrOnly } from "../SrOnly/SrOnly";
+import { FlyUp } from "../FlyUp/FlyUp";
+import { fanfare, type Fanfare } from "../../lib/fanfare";
 
 /** How long a new live region is left empty before anything is said into it. */
 const ANNOUNCER_SETTLE_MS = 500;
@@ -241,6 +243,31 @@ export function Game({
   // Other players' plays: the catch-up replay and plays landing as you watch.
   const { history, point, board: replayBoard, recapActive, skipRecap, skipAll, noteSpot, noteTurn } =
     useTurnReplay({ gameId, view, reviewing });
+
+  /*
+   * The bonuses a play earned, rising off the board the way the tutorial's
+   * +33 does: a 3×3's +33 and a long word's +5. Somebody else's on their
+   * play's points step, once every spot of it is down; your own as it lands.
+   */
+  const [myFanfare, setMyFanfare] = useState<{ turn: number; said: Fanfare[] } | null>(null);
+  const theirFanfare = useMemo(() => {
+    if (noteSpot?.total !== true || noteTurn === undefined || history === undefined) return null;
+    const said = fanfare(
+      makeBoard(boardAfter(history, noteSpot.at)),
+      makeBoard(boardAfter(history, noteSpot.at + 1)),
+      noteTurn.placements,
+    );
+    return { turn: noteTurn.turnNumber, said };
+  }, [noteSpot, noteTurn, history]);
+  // Kept past the points step, which is shorter than two of them rising one
+  // after the other; a finished one stays mounted, invisible, until the next.
+  const [theirLast, setTheirLast] = useState<{ turn: number; said: Fanfare[] } | null>(null);
+  if (theirFanfare !== null && theirFanfare.turn !== theirLast?.turn) setTheirLast(theirFanfare);
+  // A review clears them, so closing it does not set the old ones off again.
+  if (reviewing && (myFanfare !== null || theirLast !== null)) {
+    setMyFanfare(null);
+    setTheirLast(null);
+  }
 
   /*
    * Where you stand with the other people at this table, for the invite under
@@ -601,6 +628,9 @@ export function Game({
   async function submit() {
     setSubmitting(true);
     setError(null);
+    // Worked out from the boards as staged, before the play clears them.
+    const said = boards === null ? [] : fanfare(boards.before, boards.after, placements);
+    const turn = view?.game.turnNumber;
     try {
       await placeTiles({
         gameId,
@@ -612,6 +642,7 @@ export function Game({
         })),
       });
       recallAll();
+      if (turn !== undefined && said.length > 0) setMyFanfare({ turn, said });
     } catch (e) {
       setError(userMessage(e));
     } finally {
@@ -747,6 +778,15 @@ export function Game({
               at. */}
           {/* Seen only: `refuse` says it aloud through the announcer. */}
           {refusal !== null && <div className={styles.refusal}>{refusal}</div>}
+
+          {/* Seen only: the scoreboard and the announcer carry the points. */}
+          {[myFanfare, theirLast].flatMap((f) =>
+            f === null || reviewing
+              ? []
+              : f.said.map((m, i) => (
+                  <FlyUp key={`fly-${f.turn}-${i}`} cell={m.cell} text={m.text} order={i} />
+                )),
+          )}
 
           {/* The play's score in the board's corner, for a phone: the panel
               that says so in full sits below the board there. Hidden from
