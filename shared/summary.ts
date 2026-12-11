@@ -10,6 +10,8 @@ export interface SummaryTurn<Id extends string = string> {
   words: readonly string[];
   /** One entry per 3x3 the turn completed. */
   squares: readonly number[];
+  /** Words that earned the long-word bonus. Absent on older rows. */
+  longWords?: number;
   score: number;
 }
 
@@ -27,6 +29,11 @@ export interface PlayerSummary<Id extends string = string> {
   stacks: number;
   /** 3x3 blocks completed. */
   squares: number;
+  /**
+   * Words that earned the long-word bonus. Optional because summaries stored
+   * before it was counted do not have it; `summarizeGame` always sets it.
+   */
+  longWords?: number;
   /** The highest-scoring play, earliest on a tie. Null for nobody who played. */
   bestPlay: { turnNumber: number; words: string[]; score: number } | null;
 }
@@ -56,6 +63,7 @@ export function summarizeGame<Id extends string>(
         tilesPlayed: 0,
         stacks: 0,
         squares: 0,
+        longWords: 0,
         bestPlay: null,
       },
     ]),
@@ -81,6 +89,7 @@ export function summarizeGame<Id extends string>(
 
     row.tilesPlayed += turn.placements.length;
     row.squares += turn.squares.length;
+    row.longWords = (row.longWords ?? 0) + (turn.longWords ?? 0);
     if (row.bestPlay === null || turn.score > row.bestPlay.score) {
       row.bestPlay = {
         turnNumber: turn.turnNumber,

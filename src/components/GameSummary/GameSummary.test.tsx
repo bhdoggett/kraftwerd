@@ -70,6 +70,18 @@ describe("GameSummary", () => {
     expect(within(squares).getAllByRole("cell")[0].textContent).toBe("2");
     expect(screen.getByText("You")).toBeTruthy();
   });
+
+  test("long words show a count, or a dash for a game summed up before they were counted", () => {
+    render(
+      <GameSummary summary={[row("a", { longWords: 4 }), row("b")]} players={players} />,
+    );
+    const long = screen.getByRole("row", { name: /Long words/ });
+    expect(
+      within(long)
+        .getAllByRole("cell")
+        .map((c) => c.textContent),
+    ).toEqual(["4", "–"]);
+  });
 });
 
 describe("accessibility", () => {

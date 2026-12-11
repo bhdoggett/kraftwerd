@@ -1185,6 +1185,7 @@ async function playTurn(
       placements: args.placements,
       words: wordsFormed(after, placements),
       squares: score.squares,
+      longWords: score.words.filter((w) => w.long).length,
       score: score.total,
     });
 

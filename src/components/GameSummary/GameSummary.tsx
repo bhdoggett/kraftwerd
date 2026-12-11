@@ -43,6 +43,8 @@ export function GameSummary({ summary, players }: GameSummaryProps) {
     { label: "Avg / tile", value: perTile },
     { label: "Stacks", value: (row) => row.stacks },
     { label: "3x3s", value: (row) => row.squares },
+    // A game summed up before long words were counted has no figure to show.
+    { label: "Long words", value: (row) => row.longWords ?? "–" },
     { label: "Best play", value: (row) => row.bestPlay?.score ?? "–" },
   ];
 

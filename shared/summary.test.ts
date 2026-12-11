@@ -19,6 +19,18 @@ const play = (
 });
 
 describe("summarizeGame", () => {
+  test("counts long words, and an older row without the count as none", () => {
+    const [a] = summarizeGame(
+      [
+        play(1, "a", [[0, 0]], 12, { longWords: 1 }),
+        play(2, "a", [[1, 0]], 20, { longWords: 2 }),
+        play(3, "a", [[2, 0]], 3),
+      ],
+      ["a"],
+    );
+    expect(a.longWords).toBe(3);
+  });
+
   test("counts turns, tiles and points a player at a time", () => {
     const [a, b] = summarizeGame(
       [

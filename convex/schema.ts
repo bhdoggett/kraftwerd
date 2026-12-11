@@ -25,6 +25,8 @@ export const playerSummary = v.object({
   tilesPlayed: v.number(),
   stacks: v.number(),
   squares: v.number(),
+  /** Absent on games summed up before long words were counted. */
+  longWords: v.optional(v.number()),
   bestPlay: v.union(
     v.null(),
     v.object({
@@ -387,6 +389,11 @@ export default defineSchema({
     placements: v.array(placement),
     words: v.array(v.string()),
     squares: v.array(v.number()),
+    /**
+     * Words in the play that earned the long-word bonus. Absent on rows
+     * written before it was recorded, and on passes.
+     */
+    longWords: v.optional(v.number()),
     score: v.number(),
   }).index("by_game_and_turn", ["gameId", "turnNumber"]),
 
