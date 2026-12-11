@@ -2,18 +2,9 @@ import type { ReactNode } from "react";
 import { LONG_WORD_BONUS } from "../../../shared/config";
 import type { Fault, validateTurn } from "../../../shared/engine/legality";
 import type { TurnScore } from "../../../shared/engine/score";
-import { squareBreakdown } from "../../lib/breakdown";
 import styles from "./Game.module.css";
 
 export type Legality = ReturnType<typeof validateTurn>;
-
-/**
- * The square bonus, split by size. The arithmetic lives in
- * `src/lib/breakdown.ts`, where it can be tested: it was computing a block's
- * worth as `size * size` long after squares went flat, so this table showed
- * 9 for a 3x3 the turn's own total had paid 33 for.
- */
-const breakdownOf = (score: TurnScore) => squareBreakdown(score.squares);
 
 /** One thing wrong with a staged play, in words a player can act on. */
 function describeFault(legality: Fault): string {
@@ -142,30 +133,13 @@ export function PlayPanel({ score, checked, legality, leftOpen, scoreBadge }: Pl
         })}
       </div>
 
-      {score && breakdownOf(score).length > 0 && (
-        <div className={styles.bonus}>
-          <h3 className={styles.bonusHeading}>Square bonus</h3>
-          <table className={styles.breakdown}>
-            <thead>
-              <tr>
-                <th scope="col">Size</th>
-                <th scope="col">Number</th>
-                <th scope="col">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {breakdownOf(score).map((line) => (
-                <tr key={line.size}>
-                  <td>
-                    <span className={styles.size}>{line.size}</span>
-                  </td>
-                  <td>{line.count}</td>
-                  <td className={styles.rowTotal}>{line.total}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {/* One line, like the long words below: only a 3x3 pays now, so a
+          table split by size had a single row to show. */}
+      {score && score.squarePoints > 0 && (
+        <p className={styles.scoreLine}>
+          {score.squares.length === 1 ? "3×3 square" : `${score.squares.length} 3×3 squares`}:{" "}
+          <span className={styles.previewScore}>+{score.squarePoints}</span>
+        </p>
       )}
 
       {score && score.longWordBonus > 0 && (

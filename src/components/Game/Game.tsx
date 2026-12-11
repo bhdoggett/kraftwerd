@@ -829,7 +829,10 @@ export function Game({
           so the page does not jump when the card comes and goes.
         */}
         {(() => {
-          const rackShown = me?.letters != null && game.status !== "finished" && !reviewing;
+          // Gone once you are out -- bag empty, no letters, no blanks -- and
+          // only waiting on the others: there is nothing left in it to play.
+          const rackShown =
+            me?.letters != null && game.status !== "finished" && !reviewing && !(playingOut && meOut);
           const card = announcing && (
             <TurnCard
               // A machine's level is noise here; the scoreboard still says it.
