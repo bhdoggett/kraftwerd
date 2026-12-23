@@ -1,45 +1,57 @@
-# Welcome to your Convex + React (Vite) + Convex Auth app
+# Kraftwerd
 
-This is a [Convex](https://convex.dev/) project created with [`npm create convex`](https://www.npmjs.com/package/create-convex).
+A turn-based word game where 2 to 4 players build words and squares on a shared board.
 
-After the initial setup (<2 minutes) you'll have a working full-stack app using:
+**Play it:** <https://kraftwerd.benapps.xyz>. Guests can play the computer without an account. Sign in with Google to play friends.
 
-- Convex as your backend (database, server logic)
-- [React](https://react.dev/) as your frontend (web page interactivity)
-- [Vite](https://vitest.dev/) for optimized web hosting
-- [Tailwind](https://tailwindcss.com/) for building great looking UI
-- [Convex Auth](https://labs.convex.dev/auth) for authentication
+## How it plays
 
-## Get started
+- Lay tiles from your rack to make words, across and down. Every run of letters on the board has to be a word, and every play has to connect to what is already there.
+- Whoever lays the last tile of a filled 3×3 square takes its 33-point bonus, no matter who laid the rest.
+- Squares marked ×2, ×3 and ×4 multiply every word through them, once, on the play that covers them. A word that covers two gets both, multiplied together.
+- You can stack a tile on another to change its letter, up to two tiles a spot.
+- When the bag is empty, everyone plays out their tiles.
 
-If you just cloned this codebase and didn't use `npm create convex`, run:
+The app has an interactive tutorial. The full rules, and why they are the way they are, are in [docs/design.md](docs/design.md).
 
-```
+## Tech stack
+
+- **Frontend:** TypeScript, React, Vite, CSS Modules
+- **Backend:** Convex for the database, server functions and live updates
+- **Sign-in:** Better Auth with Google
+- **Mobile:** the same React app in native iOS and Android projects, through Capacitor
+
+| Folder | What is in it |
+| --- | --- |
+| `src/` | the React app |
+| `convex/` | the backend: games, friends, computer players |
+| `shared/` | game rules, scoring, dictionary and computer player, with tests |
+| `ios/`, `android/` | the Capacitor projects |
+| `docs/` | design, sign-in setup and deployment |
+
+## Run it locally
+
+You need Node 22.12 or newer and a free [Convex](https://convex.dev) account.
+
+```sh
 npm install
 npm run dev
 ```
 
-If you're reading this README on GitHub and want to use this template, run:
+The first run sets up a Convex development backend. Its dictionary starts empty, and an empty dictionary rejects every play, so fill it once:
 
+```sh
+npm run build:dictionary
+npm run seed:dictionary
 ```
-npm create convex@latest -- -t react-vite-convexauth
+
+Google sign-in needs its own credentials. See [docs/auth-setup.md](docs/auth-setup.md).
+
+```sh
+npm test             # the test suite
+npm run typecheck    # types only
 ```
 
-For more information on how to configure Convex Auth, check out the [Convex Auth docs](https://labs.convex.dev/auth/).
+## License
 
-For more examples of different Convex Auth flows, check out this [example repo](https://www.convex.dev/templates/convex-auth).
-
-## Learn more
-
-To learn more about developing your project with Convex, check out:
-
-- The [Tour of Convex](https://docs.convex.dev/get-started) for a thorough introduction to Convex principles.
-- The rest of [Convex docs](https://docs.convex.dev/) to learn about all Convex features.
-- [Stack](https://stack.convex.dev/) for in-depth articles on advanced topics.
-
-## Join the community
-
-Join thousands of developers building full-stack apps with Convex:
-
-- Join the [Convex Discord community](https://convex.dev/community) to get help in real-time.
-- Follow [Convex on GitHub](https://github.com/get-convex/), star and contribute to the open-source implementation of Convex.
+[Apache 2.0](LICENSE.txt). Word list sources are credited in [shared/data/WORDLIST-ATTRIBUTION.md](shared/data/WORDLIST-ATTRIBUTION.md).
